@@ -20,7 +20,7 @@ export class MiniMap {
         this.box.append(this.canvas, this.stats, this.toggle, this.list);
         host.append(this.box);
         this.toggle.addEventListener("click", () => this.#open(this.list.hidden));
-        this.#open(host.clientWidth >= 700); // open from the start where there's room
+        this.#open(host.clientWidth >= 700 && host.clientHeight >= 600); // open from the start where there's room
         this.wait = 0;
     }
 

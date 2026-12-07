@@ -53,6 +53,8 @@ export class Lamp {
         this.words = new Words(host);
         this.title = new Title(host);
         this.map = new MiniMap(host);
+        // Inside the portfolio's frame the toolbar has no home button, so the map takes its corner.
+        this.map.box.classList.toggle("framed", window.self !== window.top);
         this.saved = new Saved();
         this.badges = new Badges(this.saved);
         this.panels = new Panels(host, () => this.bar?.hint(""));
