@@ -1,0 +1,256 @@
+/* The land fills the window; the toolbar, map, names and verses float over it. */
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    overflow: hidden;
+    background: #0b0c12;
+    color: #f4efe6;
+    font:
+        15px/1.45 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+#land {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+}
+
+.lamp-words {
+    position: absolute;
+    left: 50%;
+    bottom: 96px;
+    transform: translate(-50%, 8px);
+    width: min(86%, 580px);
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+        opacity 1.6s,
+        transform 1.6s;
+    z-index: 4;
+}
+.lamp-words.shown {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+.lamp-words.final {
+    top: 50%;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    padding: 28px 24px;
+    background: radial-gradient(closest-side, rgba(6, 7, 12, 0.8), rgba(6, 7, 12, 0.5) 60%, rgba(6, 7, 12, 0));
+}
+.lamp-text {
+    margin: 0;
+    font:
+        italic 400 clamp(15px, 2.3vw, 21px)/1.5 Georgia,
+        "Times New Roman",
+        serif;
+    color: #f6efe0;
+    text-shadow:
+        0 0 18px rgba(0, 0, 0, 0.9),
+        0 0 4px rgba(0, 0, 0, 0.8);
+}
+.lamp-words.final .lamp-text {
+    font-size: clamp(19px, 3.2vw, 30px);
+}
+.lamp-ref {
+    margin: 8px 0 0;
+    font:
+        400 12px ui-monospace,
+        Menlo,
+        monospace;
+    letter-spacing: 0.06em;
+    color: #e8c98a;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+}
+.lamp-note {
+    margin: 14px 0 0;
+    font:
+        400 14px Sora,
+        system-ui,
+        sans-serif;
+    color: #d1d5db;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+}
+.lamp-ref:empty,
+.lamp-note:empty {
+    display: none;
+}
+.lamp-title {
+    position: absolute;
+    left: 50%;
+    top: 22px;
+    transform: translate(-50%, -6px);
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+        opacity 1s,
+        transform 1s;
+    z-index: 3;
+}
+.lamp-title.shown {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+.lamp-title-name {
+    margin: 0;
+    font:
+        600 clamp(18px, 2.6vw, 26px) Sora,
+        system-ui,
+        sans-serif;
+    color: #f4efe6;
+    letter-spacing: -0.01em;
+    text-shadow: 0 0 14px rgba(0, 0, 0, 0.9);
+}
+.lamp-title.golden .lamp-title-name {
+    color: #f2c14e;
+}
+.lamp-title-note {
+    margin: 2px 0 0;
+    font:
+        400 11px ui-monospace,
+        Menlo,
+        monospace;
+    color: #cbd5e1;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+}
+.lamp-title-note:empty {
+    display: none;
+}
+@media (max-width: 600px) {
+    .lamp-title {
+        top: 205px;
+    }
+}
+.lamp-map {
+    position: absolute;
+    left: 12px;
+    top: 60px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 150px);
+    max-height: calc(100dvh - 150px);
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(3, 7, 18, 0.55);
+    pointer-events: none;
+}
+.lamp-map.framed {
+    top: 12px;
+}
+.lamp-map canvas {
+    position: static;
+    display: block;
+    flex: none;
+    border-radius: 9px;
+}
+.lamp-map-stats {
+    margin: 5px 2px 0;
+    font:
+        400 10px ui-monospace,
+        Menlo,
+        monospace;
+    color: #e5e7eb;
+    letter-spacing: 0.03em;
+}
+.lamp-map-toggle {
+    align-self: flex-start;
+    pointer-events: auto;
+    margin: 4px 0 0;
+    padding: 3px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    background: transparent;
+    color: #e5e7eb;
+    font:
+        400 10px ui-monospace,
+        Menlo,
+        monospace;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+}
+.lamp-map-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+.lamp-map-toggle:focus-visible {
+    outline: 2px solid #f2c14e;
+    outline-offset: 2px;
+}
+.lamp-nations {
+    list-style: none;
+    margin: 6px 2px 2px;
+    padding: 0 4px 0 0;
+    display: grid;
+    gap: 5px;
+    min-height: 0;
+    overflow-y: auto;
+    pointer-events: auto;
+    scrollbar-width: thin;
+    font:
+        400 10px ui-monospace,
+        Menlo,
+        monospace;
+    color: #cbd5e1;
+}
+.lamp-nations[hidden] {
+    display: none;
+}
+.lamp-nation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 6px;
+}
+.lamp-nation span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.lamp-nation.here span:first-child {
+    color: #fff;
+}
+.lamp-nation.here span:first-child::before {
+    content: "> ";
+}
+.lamp-nation.reached {
+    color: #f2c14e;
+}
+.lamp-nation-bar {
+    grid-column: 1/-1;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.15);
+    overflow: hidden;
+}
+.lamp-nation-bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: #ffd98a;
+    transition: width 0.4s;
+}
+.lamp-nation.reached .lamp-nation-bar i {
+    background: #f2c14e;
+}
