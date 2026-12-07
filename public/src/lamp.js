@@ -40,6 +40,8 @@ const BUZZ = {
 
 // The game: you, a lantern, and a dark land of nations to carry the light into.
 export class Lamp {
+    #showingSize = false; // true while the game itself is changing the toolbar's size choice
+
     constructor(host, canvas) {
         this.host = host;
         this.canvas = canvas;
@@ -107,7 +109,7 @@ export class Lamp {
                 { type: "action", id: "again", label: "Start over", variant: "ghost" },
             ],
         });
-        bar.on("nations", (n) => this.#askToStartOver(n));
+        bar.on("nations", (n) => this.#showingSize || this.#askToStartOver(n));
         bar.on("map", () => (this.mapWanted = !this.mapWanted));
         bar.on("diary", () => this.openDiary());
         bar.on("again", () => this.#askToStartOver(this.nationCount));
@@ -201,7 +203,7 @@ export class Lamp {
             this.#startWith(nations);
             return;
         }
-        this.bar.set("nations", this.nationCount); // until they say yes
+        this.#showSize(this.nationCount); // until they say yes
         const size = nations === this.nationCount ? "" : ` with ${nations} nations`;
         this.panels.confirm(`Start over${size}?`, "A new land is laid out and this game is lost.", {
             yesLabel: "Start over",
@@ -212,8 +214,19 @@ export class Lamp {
 
     #startWith(nations) {
         this.nationCount = nations;
-        this.bar.set("nations", nations);
+        this.#showSize(nations);
         this.start();
+    }
+
+    // Puts a size on the toolbar. The toolbar reports every change, even this one, so it's
+    // ignored here; otherwise each report would set it again, forever.
+    #showSize(nations) {
+        this.#showingSize = true;
+        try {
+            this.bar.set("nations", nations);
+        } finally {
+            this.#showingSize = false;
+        }
     }
 
     // A tap raises your lantern for a moment (or leaves the map view).
