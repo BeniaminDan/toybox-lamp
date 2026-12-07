@@ -1,0 +1,807 @@
+/* Lamp's cards: the Diary, the end of a game, questions and the badge pop-up. They sit in a layer over
+   the land, in the site's style: an ink panel over a striped copy of itself. The layer is a
+   size container, so cards adapt to the toy, not the window. */
+
+/* ---- The layer ---- */
+
+.card-layer {
+    --ink: #030712;
+    --line: #71717a;
+    --paper: #f4efe6;
+    --muted: #9ca3af;
+    --soft: #d1d5db;
+    --gold: #f2c14e;
+    --cork: #c69c6d;
+    --cork-ink: #3b2a1a;
+    --mono: ui-monospace, Menlo, monospace;
+    --spring: cubic-bezier(0.2, 0.9, 0.3, 1.25);
+
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    padding: 60px 12px 76px; /* clear of the corner buttons at the top, the toolbar at the bottom */
+    container: card / size;
+    pointer-events: none; /* the land underneath still gets taps; cards switch this back on */
+    font-family: Sora, system-ui, sans-serif;
+}
+
+/* Set from script on short screens, where every pixel of height counts. */
+.card-layer.short {
+    padding: 56px 12px 72px;
+}
+
+.card-layer *,
+.card-layer *::before,
+.card-layer *::after {
+    box-sizing: border-box;
+}
+
+.card-defs {
+    position: absolute;
+}
+
+/* ---- Cards ---- */
+
+.card-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    width: min(360px, 100%);
+    max-height: 100cqh;
+    padding: 20px 22px 18px;
+    border-radius: 24px;
+    color: #fff;
+    text-align: center;
+    pointer-events: auto;
+    opacity: 0;
+    transform: scale(0.92);
+    transition:
+        opacity 0.3s,
+        transform 0.4s var(--spring);
+    scrollbar-width: thin;
+    scrollbar-color: #4b5563 transparent;
+}
+
+.card-card.shown {
+    opacity: 1;
+    transform: none;
+}
+
+.card-card.wide {
+    width: min(560px, 100%);
+}
+
+/* The end of a game: wide enough for its badges to sit in short rows. */
+.card-card.has-won {
+    width: min(480px, 100%);
+}
+
+/* The ink surface, and the striped copy behind it, shifted left and down. */
+.card-card::after,
+.card-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.card-card::after {
+    z-index: -1;
+    background: var(--ink);
+}
+
+.card-card::before {
+    z-index: -2;
+    border: 1px solid var(--line);
+    background: repeating-linear-gradient(-45deg, var(--line) 0 1px, var(--paper) 1px 5px);
+    transform: translate(-8px, 8px);
+}
+
+/* A card's parts stack in one column, with the buttons always last. The wrappers only
+   matter on short screens, where the parts sit side by side. */
+.card-diary-side,
+.card-end-main {
+    display: contents;
+}
+
+.card-board,
+.card-end-won {
+    order: 1;
+}
+
+.card-card .card-actions {
+    order: 2;
+}
+
+/* ---- Words ---- */
+
+.card-eyebrow,
+.card-facts {
+    margin: 0;
+    font: 500 11px/1.5 var(--mono);
+    color: var(--muted);
+}
+
+.card-facts {
+    color: var(--soft);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.card-title {
+    margin: 6px 0 10px;
+    font-size: 22px;
+    font-weight: 300;
+}
+
+.card-title.small {
+    font-size: 18px;
+}
+
+.card-title b {
+    font-weight: 700;
+}
+
+.card-detail {
+    margin: 0 0 4px;
+    font-size: 14px;
+    color: var(--soft);
+}
+
+/* ---- Buttons ---- */
+
+.card-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.card-button {
+    padding: 9px 16px;
+    border: 1px solid #4b5563;
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font:
+        500 14px Sora,
+        system-ui,
+        sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.card-button.solid {
+    border-color: #fff;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.card-button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* ---- End of a game ---- */
+
+.card-won-label {
+    margin: 14px 0 0;
+    font: 500 11px var(--mono);
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.card-won {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 2px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card-won .card-badge {
+    width: 78px;
+    animation: card-reveal 1s var(--spring) backwards;
+}
+
+.card-won .card-rosette {
+    width: 52px;
+    height: 60px;
+}
+
+.card-won .card-badge b {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #fff;
+}
+
+.card-won .card-badge span {
+    display: none;
+}
+
+/* ---- The diary ---- */
+
+/* The cork board with every badge pinned on as a rosette. Only the badges scroll, so the
+   buttons stay in view. */
+.card-board {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    margin-top: 14px;
+    padding: 16px 12px 12px;
+    border-radius: 18px;
+    background: var(--cork) radial-gradient(rgb(90 60 30 / 0.25) 1px, transparent 1.5px) 0 0 / 9px 9px;
+}
+
+.card-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 4px 12px;
+    font: 500 11px var(--mono);
+    color: var(--cork-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.card-progress-bar {
+    flex: 1;
+    height: 7px;
+    border-radius: 99px;
+    background: rgb(59 42 26 / 0.2);
+    overflow: hidden;
+}
+
+.card-progress-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--cork-ink);
+}
+
+.card-badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 10px 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(59 42 26 / 0.5) transparent;
+}
+
+/* The family tree in the Diary. */
+.card-layer canvas.card-tree {
+    position: static;
+    inset: auto;
+    display: block;
+    width: 160px;
+    height: 160px;
+    max-width: 100%;
+    margin: 6px auto 0;
+}
+
+/* ---- Badges ---- */
+
+.card-badge {
+    text-align: center;
+}
+
+.card-badge b {
+    display: block;
+    font-size: 12.5px;
+    color: #2a1d10;
+}
+
+.card-badge span {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: #4a3624;
+}
+
+.card-badge.locked b,
+.card-badge.locked span {
+    opacity: 0.55;
+}
+
+.card-rosette {
+    display: block;
+    width: 84px;
+    height: 97px;
+    margin: 0 auto 4px;
+    overflow: visible;
+}
+
+/* A streak of light that sweeps across a new rosette once. */
+.card-shine {
+    transform: translateX(110px);
+    animation: card-shine 1.4s 0.5s ease-out backwards;
+}
+
+/* ---- A badge won mid-game: a small ink card at the top ---- */
+
+.card-pops {
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    display: grid;
+    gap: 8px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    transform: translateX(-50%);
+}
+
+.card-pop {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px 8px 8px;
+    border-radius: 22px;
+    background: var(--ink);
+    color: #fff;
+    opacity: 0;
+    transform: translateY(-16px);
+    transition:
+        opacity 0.3s,
+        transform 0.4s var(--spring);
+}
+
+.card-pop.shown {
+    opacity: 1;
+    transform: none;
+}
+
+.card-pop.shown .card-pop-art {
+    animation: card-reveal 0.9s var(--spring) backwards;
+}
+
+.card-pop .card-rosette {
+    width: 54px;
+    height: 62px;
+    margin: 0;
+}
+
+.card-pop-words {
+    text-align: left;
+}
+
+.card-pop-words p {
+    margin: 0;
+}
+
+.card-pop-words b {
+    display: block;
+    font-size: 15px;
+}
+
+.card-pop-words span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* Confetti: bits that fly out to --x, --y (set from script) and fade. */
+.card-burst {
+    position: absolute;
+    pointer-events: none;
+}
+
+.card-burst i {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    animation: card-fly 0.9s ease-out forwards;
+}
+
+/* ---- A game's numbers ---- */
+
+.card-stats {
+    margin: 4px 0 6px;
+}
+
+.card-stats-big {
+    margin: 0 0 10px;
+}
+
+.card-stats-big b {
+    display: block;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+}
+
+.card-stats-big span {
+    font-size: 13px;
+    color: var(--soft);
+}
+
+.card-stats-list {
+    margin: 0 0 10px;
+}
+
+.card-stats-list dt {
+    color: var(--muted);
+}
+
+.card-stats-list dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Each number on a small ink tile over a striped copy of itself, like the site's cards. */
+.card-stats .card-stats-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 14px;
+    padding-left: 4px;
+}
+
+.card-stats .card-stats-list div {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 8px 10px;
+    border-radius: 14px;
+    text-align: left;
+}
+
+.card-stats .card-stats-list div::before,
+.card-stats .card-stats-list div::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--line);
+    border-radius: inherit;
+}
+
+.card-stats .card-stats-list div::after {
+    z-index: -1;
+    background: var(--ink);
+}
+
+.card-stats .card-stats-list div::before {
+    z-index: -2;
+    background: repeating-linear-gradient(-45deg, var(--line) 0 1px, var(--ink) 1px 5px);
+    transform: translate(-4px, 4px);
+}
+
+.card-stats dt {
+    font: 500 10px/1.4 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.card-stats dd {
+    font-size: 20px;
+}
+
+.card-stats .card-stats-list div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+/* ---- Animations ---- */
+
+@keyframes card-reveal {
+    0% {
+        transform: scale(0) rotate(-25deg);
+        opacity: 0;
+    }
+    55% {
+        transform: scale(1.15) rotate(6deg);
+        opacity: 1;
+    }
+    100% {
+        transform: none;
+    }
+}
+
+@keyframes card-shine {
+    0% {
+        transform: translateX(-90px) skewX(-20deg);
+        opacity: 0;
+    }
+    30% {
+        opacity: 0.9;
+    }
+    100% {
+        transform: translateX(110px) skewX(-20deg);
+        opacity: 0;
+    }
+}
+
+@keyframes card-fly {
+    to {
+        transform: translate(var(--x), var(--y)) rotate(320deg);
+        opacity: 0;
+    }
+}
+
+/* ---- Small and short screens ---- */
+
+/* Narrow (a phone held upright): tighter cards and smaller type. */
+@container card (max-width: 420px) {
+    .card-card {
+        padding: 18px 16px 16px;
+    }
+
+    .card-title {
+        font-size: 20px;
+    }
+
+    .card-layer canvas.card-tree {
+        width: 104px;
+        height: 104px;
+    }
+
+    .card-stats-big b {
+        font-size: 30px;
+    }
+
+    .card-stats .card-stats-list {
+        gap: 10px;
+    }
+
+    .card-stats .card-stats-list div {
+        padding: 5px 10px;
+    }
+
+    .card-stats dd {
+        font-size: 17px;
+    }
+
+    .card-badges {
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    }
+
+    .card-button {
+        padding: 9px 14px;
+    }
+}
+
+/* Any short screen: a card may have to scroll, so its ink goes on the card itself; a
+   pseudo-element would scroll away with the content. */
+@container card (max-height: 460px) {
+    .card-card {
+        overflow: auto;
+        background: var(--ink);
+    }
+
+    .card-card::before,
+    .card-card::after {
+        display: none;
+    }
+
+    /* The numbers squeeze up: the big one on one line, the tiles slimmer. */
+    .card-stats-big {
+        margin-bottom: 6px;
+    }
+
+    .card-stats-big b {
+        display: inline;
+        margin-right: 6px;
+        font-size: 24px;
+    }
+
+    .card-stats .card-stats-list {
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .card-stats .card-stats-list div {
+        padding: 3px 8px;
+    }
+
+    .card-stats dd {
+        font-size: 15px;
+    }
+}
+
+/* Short and wide (a phone on its side): the parts of a card sit side by side. */
+@container card (max-height: 460px) and (min-width: 400px) {
+    .card-card.wide {
+        display: grid;
+        grid-template: minmax(0, 1fr) / minmax(205px, 0.9fr) 1.5fr;
+        gap: 16px;
+        width: min(900px, 100%);
+        height: 100cqh;
+        text-align: left;
+    }
+
+    .card-card.has-won {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 12px;
+        width: min(660px, 100%);
+    }
+
+    .card-diary-side,
+    .card-card.has-won .card-end-main {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .card-diary-side {
+        overflow: auto;
+    }
+
+    .card-diary-side .card-eyebrow {
+        display: none;
+    }
+
+    .card-diary-side .card-title,
+    .card-card.has-won .card-title {
+        margin: 0 0 6px;
+        font-size: 19px;
+    }
+
+    .card-diary-side .card-actions {
+        justify-content: flex-start;
+        gap: 6px;
+        margin-top: auto;
+        padding-top: 10px;
+    }
+
+    .card-diary-side .card-button,
+    .card-card.has-won .card-button {
+        padding: 6px 11px;
+        font-size: 12.5px;
+    }
+
+    .card-card.wide .card-board {
+        margin-top: 0;
+    }
+
+    .card-card.has-won .card-won .card-badge {
+        width: 60px;
+    }
+
+    .card-card.has-won .card-won .card-rosette {
+        width: 44px;
+        height: 51px;
+    }
+
+    /* No family tree in the Diary and no all-time line on the end card, so the buttons fit;
+       with many badges only their column scrolls. */
+    .card-layer .card-diary-side canvas.card-tree,
+    .card-card.has-won .card-facts {
+        display: none;
+    }
+
+    /* Many badges: only their column scrolls, the numbers and buttons stay put. */
+    .card-card.has-won {
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .card-card.has-won .card-end-won {
+        align-self: stretch;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .card-card.has-won .card-end-main {
+        align-self: center;
+    }
+}
+
+/* Very short: no all-time line, and new badges as a row of rosettes without names. */
+@container card (max-height: 230px) and (min-width: 400px) {
+    .card-diary-side .card-facts {
+        display: none;
+    }
+
+    .card-card.has-won .card-won .card-badge {
+        width: 46px;
+    }
+
+    .card-card.has-won .card-won .card-badge b {
+        display: none;
+    }
+}
+
+/* Small both ways: the whole card scrolls, with its buttons held at the bottom. */
+@container card (max-height: 460px) and (max-width: 399.9px) {
+    .card-board,
+    .card-end-won {
+        flex: none;
+    }
+
+    .card-card.wide .card-badges {
+        overflow: visible;
+    }
+
+    .card-card .card-actions {
+        position: sticky;
+        bottom: -16px; /* the card's own bottom padding */
+        margin: 12px -16px -16px;
+        padding: 10px 0 12px;
+        background: var(--ink);
+    }
+}
+
+/* More in a card than fits (set from script): the whole card scrolls, its ink goes on the card
+   itself (a pseudo-element would scroll away), and the buttons stay pinned at the bottom. */
+.card-card.scrolls {
+    overflow: hidden auto;
+    padding-bottom: 0;
+    background: var(--ink);
+}
+
+.card-card.scrolls::before,
+.card-card.scrolls::after {
+    display: none;
+}
+
+.card-card.scrolls .card-board,
+.card-card.scrolls .card-end-won {
+    flex: none;
+}
+
+.card-card.scrolls .card-badges {
+    overflow: visible;
+}
+
+.card-card.scrolls .card-actions {
+    position: sticky;
+    z-index: 1; /* above the badges, which animate in on layers of their own */
+    bottom: 0;
+    margin: 12px -24px 0;
+    padding: 10px 24px 16px;
+    background: var(--ink);
+    box-shadow: 0 -14px 12px -6px var(--ink); /* fades what scrolls under the buttons */
+}
+
+/* The Diary in two columns where there is room. */
+@container card (min-width: 700px) and (min-height: 461px) {
+    .card-card.wide {
+        display: grid;
+        grid-template: minmax(0, 1fr) / minmax(240px, 0.9fr) 1.5fr;
+        gap: 18px;
+        width: min(900px, 100%);
+        text-align: left;
+    }
+
+    .card-diary-side {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .card-card.wide .card-board {
+        margin-top: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-card,
+    .card-pop,
+    .card-pop-art,
+    .card-won .card-badge,
+    .card-shine {
+        transition: none;
+        animation: none;
+    }
+
+    .card-burst {
+        display: none;
+    }
+}
