@@ -444,7 +444,7 @@ export class Lamp {
     // Badges won at the end go on the end card; ones won while playing pop up at once.
     #won(badge) {
         this.gameBadges.push(badge);
-        if (!this.ending) this.panels.badgeWon(badge);
+        if (!this.ending) this.panels.badgeWon(badge, this.map.box.getBoundingClientRect().right);
         this.sound.badge();
         this.#buzz("badge");
     }

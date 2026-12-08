@@ -333,15 +333,18 @@
 
 /* ---- A badge won mid-game: a small ink card at the top ---- */
 
+/* Centred when there's room, otherwise just right of the corner map (--free, set from script,
+   is where the map ends), so the map stays in sight. */
 .card-pops {
+    --free: 0px;
     position: absolute;
     top: 60px;
-    left: 50%;
+    left: max(var(--free) + 12px, 50% - 190px);
+    width: min(380px, 100% - var(--free) - 24px);
     display: grid;
+    justify-items: center;
     gap: 8px;
-    width: max-content;
-    max-width: calc(100% - 24px);
-    transform: translateX(-50%);
+    container: pops / inline-size;
 }
 
 .card-pop {
@@ -390,6 +393,28 @@
 .card-pop-words span {
     font-size: 12px;
     color: var(--muted);
+}
+
+/* Squeezed beside the map on a phone: a smaller rosette and just the badge's name. */
+@container pops (max-width: 260px) {
+    .card-pop {
+        gap: 8px;
+        padding: 6px 12px 6px 6px;
+        border-radius: 18px;
+    }
+
+    .card-pop .card-rosette {
+        width: 40px;
+        height: 46px;
+    }
+
+    .card-pop-words b {
+        font-size: 13px;
+    }
+
+    .card-pop-words span {
+        display: none;
+    }
 }
 
 /* Confetti: bits that fly out to --x, --y (set from script) and fade. */

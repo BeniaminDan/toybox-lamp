@@ -221,8 +221,10 @@ export class Panels {
         setTimeout(() => burst.remove(), 1000);
     }
 
-    // A badge just won: the rosette pops in at the top for a moment.
-    badgeWon(badge) {
+    // A badge just won: the rosette pops in at the top for a moment, clear of anything that
+    // ends `free` px from the left edge.
+    badgeWon(badge, free = 0) {
+        this.pops.style.setProperty("--free", `${Math.round(free)}px`);
         const pop = el("div", "card-pop");
         pop.setAttribute("role", "status");
         const art = el("div", "card-pop-art");
